@@ -1,5 +1,5 @@
-// Revision Coach - minimal offline shell service worker.
-const CACHE = "revision-coach-v1";
+// Revision Coach v1.3 - minimal offline shell service worker.
+const CACHE = "revision-coach-v1.3";
 const ASSETS = [
   "./",
   "./index.html",
