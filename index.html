@@ -347,8 +347,8 @@ Always say whether direction matters.</pre>
         <button class="btn danger" id="wrongBtn">Got it wrong</button>
         <button class="btn success" id="rightBtn">Got it right</button>
       </div>
-      <button class="btn secondary" id="speakQBtn">🔊 Read question</button>
-      <button class="btn secondary" id="speakABtn" style="display:none">🔊 Read answer</button>
+      <button class="btn secondary" id="speakQBtn" style="display:none">🔊 Read question aloud</button>
+      <button class="btn secondary" id="speakABtn" style="display:none">🔊 Read answer aloud</button>
       <button class="btn secondary" id="endQuizBtn">End quiz</button>
     </div>
   </section>
@@ -381,7 +381,7 @@ Always say whether direction matters.</pre>
       <input id="importInput" type="file" accept=".json" style="display:none" />
       <button class="btn danger" id="wipeBtn">Wipe all data</button>
     </div>
-    <p class="small">Version 1.4 · Pete's Revision Coach</p>
+    <p class="small">Version 1.5 · Pete's Revision Coach</p>
   </section>
 </main>
 
@@ -400,13 +400,77 @@ const SUBJECTS = [
   { name: "Physics",           emoji: "⚛️" },
   { name: "Chemistry",         emoji: "🧪" },
   { name: "Biology",           emoji: "🧬" },
-  { name: "Latin",             emoji: "📜" },
-  { name: "Business Studies",  emoji: "📈" },
   { name: "Geography",         emoji: "🌍" },
-  { name: "History",           emoji: "📚" }
+  { name: "History",           emoji: "📚" },
+  { name: "Latin",             emoji: "📜" },
+  { name: "Business Studies",  emoji: "📈" }
 ];
 
 const STORAGE_KEY = "revisionCoach_v1";
+const DEFAULT_CONTENT_LOADED_KEY = "revisionCoach_defaultLoaded";
+
+const DEFAULT_CONTENT = {
+  "Chemistry": {
+    "Acids": [
+      { q: "What is an acid?", a: "An acid is a substance that produces hydrogen ions (H+) when dissolved in water. It has a pH below 7 and tastes sour." },
+      { q: "Name three common acids.", a: "Hydrochloric acid (HCl), sulfuric acid (H2SO4), and nitric acid (HNO3) are common acids." },
+      { q: "What is the pH range for acids?", a: "Acids have a pH range of 0-6, with 0 being the most acidic. pH 7 is neutral, and above 7 is alkaline." },
+      { q: "What is neutralisation?", a: "Neutralisation is a reaction between an acid and a base to produce salt and water. The acid and base cancel each other out." }
+    ],
+    "Atomic Structure": [
+      { q: "What are the three subatomic particles?", a: "The three subatomic particles are protons (positive charge), neutrons (no charge), and electrons (negative charge)." },
+      { q: "Where are electrons found?", a: "Electrons are found in electron shells (or orbitals) around the nucleus of an atom." },
+      { q: "What is the atomic number?", a: "The atomic number is the number of protons in an atom. It determines which element the atom is." }
+    ],
+    "Metals and materials": [
+      { q: "What properties do metals have?", a: "Metals are typically: shiny, good conductors of heat and electricity, malleable, ductile, and have high melting points." },
+      { q: "What is a non-metal?", a: "Non-metals are elements that are poor conductors, may be brittle, and have lower melting points than metals." },
+      { q: "What is an alloy?", a: "An alloy is a mixture of two or more elements where at least one is a metal. Alloys are stronger and harder than pure metals." }
+    ],
+    "Separating Mixtures": [
+      { q: "What is a mixture?", a: "A mixture is a combination of two or more substances that are not chemically bonded together." },
+      { q: "What is filtration?", a: "Filtration is a separation method used to separate an insoluble solid from a liquid using filter paper." },
+      { q: "What is evaporation?", a: "Evaporation is a separation method where a liquid is heated to turn it into a gas, leaving behind dissolved solids." }
+    ]
+  },
+  "Physics": {
+    "Motion": [
+      { q: "What is speed?", a: "Speed is the distance traveled per unit of time. It is a scalar quantity (only has magnitude, not direction)." },
+      { q: "What is velocity?", a: "Velocity is the displacement covered per unit of time. It is a vector quantity (has both magnitude and direction)." },
+      { q: "What is acceleration?", a: "Acceleration is the rate of change of velocity. It can be positive (speeding up) or negative (slowing down)." }
+    ],
+    "Pressure": [
+      { q: "What is pressure?", a: "Pressure is the force per unit area. Formula: P = F/A. Units are Pascals (Pa) or N/m²." },
+      { q: "How is pressure calculated in liquids?", a: "Pressure in liquids = density × gravitational field strength × depth. P = ρ × g × h" },
+      { q: "What is atmospheric pressure?", a: "Atmospheric pressure is the pressure exerted by the atmosphere due to its weight. At sea level, it's about 101,300 Pa." }
+    ],
+    "Electricity": [
+      { q: "What is electric current?", a: "Electric current is the flow of charge through a conductor. It is measured in Amperes (A). Formula: I = Q/t" },
+      { q: "What is voltage?", a: "Voltage is the potential difference between two points in a circuit. It is measured in Volts (V)." },
+      { q: "What is resistance?", a: "Resistance is the opposition to the flow of current. Formula: R = V/I. Units are Ohms (Ω)." }
+    ],
+    "Thermal": [
+      { q: "What is temperature?", a: "Temperature is a measure of how fast particles are moving. It is measured in Kelvin (K) or Celsius (°C)." },
+      { q: "What is specific heat capacity?", a: "Specific heat capacity is the energy needed to raise the temperature of 1 kg of a material by 1°C. Formula: E = m × c × ΔT" },
+      { q: "What is latent heat?", a: "Latent heat is the energy needed to change the state of a material without changing its temperature." }
+    ],
+    "Materials": [
+      { q: "What is Young's modulus?", a: "Young's modulus measures the stiffness of a material. It's the stress divided by the strain in the linear region." },
+      { q: "What is tensile strength?", a: "Tensile strength is the maximum stress a material can withstand before breaking when being stretched." },
+      { q: "What is elasticity?", a: "Elasticity is the ability of a material to return to its original shape after the force is removed." }
+    ]
+  },
+  "German": {
+    "Family": [
+      { q: "Wie beschreibst du deine Familie?", a: "Meine Familie ist klein aber nett. Ich habe einen Bruder und eine Schwester." },
+      { q: "Wer ist dein Vater?", a: "Mein Vater heißt John. Er ist groß und hat braune Haare." },
+      { q: "Hast du Haustiere?", a: "Ja, ich habe einen Hund namens Max und eine Katze namens Whiskers." },
+      { q: "Wie heißt deine Mutter?", a: "Meine Mutter heißt Sarah. Sie ist freundlich und liebevoll." },
+      { q: "Wie viele Geschwister hast du?", a: "Ich habe zwei Geschwister - einen älteren Bruder und eine jüngere Schwester." },
+      { q: "Wo wohnt deine Familie?", a: "Meine Familie wohnt in einem Haus in der Stadt. Das Haus ist sehr schön." }
+    ]
+  }
+};
 
 function loadState() {
   try {
@@ -434,12 +498,42 @@ function saveState() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
 }
 
+function loadDefaultContent() {
+  const key = DEFAULT_CONTENT_LOADED_KEY;
+  if (localStorage.getItem(key)) return; // Already loaded
+
+  for (const [subject, topics] of Object.entries(DEFAULT_CONTENT)) {
+    if (!state.subjects[subject]) continue;
+    for (const [topicName, pairs] of Object.entries(topics)) {
+      const topicKey = topicName;
+      if (!state.subjects[subject].topics[topicKey]) {
+        const questions = pairs.map(p => ({
+          q: p.q,
+          a: p.a,
+          correct: 0,
+          incorrect: 0
+        }));
+        const notesText = pairs.map(p => `Q: ${p.q}\nA: ${p.a}`).join("\n\n");
+        state.subjects[subject].topics[topicKey] = {
+          notes: notesText,
+          questions: questions
+        };
+      }
+    }
+  }
+
+  saveState();
+  localStorage.setItem(key, "true");
+}
+
 let state = loadState();
 
 for (const s of SUBJECTS) {
   if (!state.subjects[s.name]) state.subjects[s.name] = { emoji: s.emoji, topics: {} };
   if (!state.subjects[s.name].emoji) state.subjects[s.name].emoji = s.emoji;
 }
+
+loadDefaultContent();
 saveState();
 
 /* =========================================================================
@@ -802,7 +896,6 @@ function parseDirectQA(text, fallbackTopicName) {
 
     if (!line) {
       if (pendingQ != null && currentSection && hasAnySectionContent(sections)) {
-        // Preserve paragraph breaks inside longer model answers without creating noise at the start.
         const arr = sections[currentSection];
         if (arr && arr.length && arr[arr.length - 1] !== "") arr.push("");
       }
@@ -815,8 +908,6 @@ function parseDirectQA(text, fallbackTopicName) {
       continue;
     }
 
-    // Treat the first short, unnumbered line as a document title, not a quiz topic,
-    // when explicit topics appear later. Example: "Physics – Motion".
     if (!pendingQ && !currentTopic && !documentTitle && isLikelyDocumentTitle(line)) {
       documentTitle = line;
       continue;
@@ -841,7 +932,6 @@ function parseDirectQA(text, fallbackTopicName) {
       continue;
     }
 
-    // If there is useful non-question content inside a topic, keep it as source notes.
     if (currentTopic) currentTopic.sourceLines.push(raw);
   }
 
@@ -860,7 +950,6 @@ function parseTopicLine(line) {
   const bracket = line.match(/^\[(.+)\]$/);
   if (bracket) return bracket[1];
 
-  // Topic 1 — Speed and Velocity / TOPIC 1 / Thema: Familie
   const numbered = line.match(/^(?:topic|thema|section|unit|chapter|kapitel)\s+([0-9ivx]+)\s*(?:(?::|\-|—)\s*(.+))?$/i);
   if (numbered) {
     const number = numbered[1] ? numbered[1].trim() : "";
@@ -913,8 +1002,6 @@ function looksLikeQuestion(text) {
   const first = s.split(/\s+/)[0].toLowerCase().replace(/[^a-z]/g, "");
   if (QUESTION_STARTERS.includes(first)) return true;
 
-  // GCSE questions often start with a scenario and put the command word later:
-  // "A student says... Explain why..." / "A cyclist travels... Calculate...".
   const commandWord = new RegExp("\\b(" + QUESTION_STARTERS.join("|") + ")\\b", "i");
   return commandWord.test(s);
 }
@@ -978,7 +1065,6 @@ function buildAnswerText(sections) {
   add("Working / method:", "working");
   add("Notes / guidance:", "notes");
 
-  // If the source had unlabelled answer text, keep it rather than throwing it away.
   const fallback = cleanSectionLines(sections.answer);
   if (!parts.length && fallback) parts.push(fallback);
 
@@ -1207,6 +1293,7 @@ function renderQuiz() {
   aEl.style.display = q.revealed ? "" : "none";
   document.getElementById("revealBtn").style.display = q.revealed ? "none" : "";
   document.getElementById("markRow").style.display = q.revealed ? "" : "none";
+  document.getElementById("speakQBtn").style.display = q.revealed ? "none" : "";
   document.getElementById("speakABtn").style.display = q.revealed ? "" : "none";
 }
 
@@ -1350,6 +1437,7 @@ document.getElementById("wipeBtn").addEventListener("click", () => {
   if (!confirm("Wipe ALL data on this device? This cannot be undone.")) return;
   if (!confirm("Are you absolutely sure?")) return;
   localStorage.removeItem(STORAGE_KEY);
+  localStorage.removeItem(DEFAULT_CONTENT_LOADED_KEY);
   state = defaultState();
   saveState();
   toast("Wiped.");
