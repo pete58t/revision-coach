@@ -347,7 +347,8 @@ Always say whether direction matters.</pre>
         <button class="btn danger" id="wrongBtn">Got it wrong</button>
         <button class="btn success" id="rightBtn">Got it right</button>
       </div>
-      <button class="btn secondary" id="speakBtn">🔊 Read question aloud</button>
+      <button class="btn secondary" id="speakQBtn">🔊 Read question</button>
+      <button class="btn secondary" id="speakABtn" style="display:none">🔊 Read answer</button>
       <button class="btn secondary" id="endQuizBtn">End quiz</button>
     </div>
   </section>
@@ -380,7 +381,7 @@ Always say whether direction matters.</pre>
       <input id="importInput" type="file" accept=".json" style="display:none" />
       <button class="btn danger" id="wipeBtn">Wipe all data</button>
     </div>
-    <p class="small">Version 1.3 · Pete's Revision Coach</p>
+    <p class="small">Version 1.4 · Pete's Revision Coach</p>
   </section>
 </main>
 
@@ -400,7 +401,9 @@ const SUBJECTS = [
   { name: "Chemistry",         emoji: "🧪" },
   { name: "Biology",           emoji: "🧬" },
   { name: "Latin",             emoji: "📜" },
-  { name: "Business Studies",  emoji: "📈" }
+  { name: "Business Studies",  emoji: "📈" },
+  { name: "Geography",         emoji: "🌍" },
+  { name: "History",           emoji: "📚" }
 ];
 
 const STORAGE_KEY = "revisionCoach_v1";
@@ -716,8 +719,8 @@ const QUESTION_STARTERS = [
 
 function normaliseImportText(text) {
   return String(text || "")
-    .replace(/\u00a0/g, " ")
-    .replace(/[\u2013\u2014]/g, "—")
+    .replace(/ /g, " ")
+    .replace(/[–—]/g, "—")
     .replace(/\r/g, "")
     .replace(/[ \t]+$/gm, "")
     .trim();
@@ -1204,6 +1207,7 @@ function renderQuiz() {
   aEl.style.display = q.revealed ? "" : "none";
   document.getElementById("revealBtn").style.display = q.revealed ? "none" : "";
   document.getElementById("markRow").style.display = q.revealed ? "" : "none";
+  document.getElementById("speakABtn").style.display = q.revealed ? "" : "none";
 }
 
 document.getElementById("revealBtn").addEventListener("click", () => {
@@ -1246,12 +1250,20 @@ function endQuiz() {
 
 document.getElementById("endQuizBtn").addEventListener("click", endQuiz);
 
-document.getElementById("speakBtn").addEventListener("click", () => {
+document.getElementById("speakQBtn").addEventListener("click", () => {
   const q = state.ui.quiz;
   if (!q) return;
   const item = q.queue[q.index];
   if (!item) return;
   speak(item.q.q);
+});
+
+document.getElementById("speakABtn").addEventListener("click", () => {
+  const q = state.ui.quiz;
+  if (!q) return;
+  const item = q.queue[q.index];
+  if (!item) return;
+  speak(item.q.a);
 });
 
 function speak(text) {
